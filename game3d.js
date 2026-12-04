@@ -97,22 +97,22 @@ function buildHuman(key,{tint,clipName,height}={}){
  const wrap=new THREE.Group();obj.scale.multiplyScalar(n.scale*(height?height/1.75:1));obj.position.y=n.yOff*(height?height/1.75:1);wrap.add(obj);
  const mixer=new THREE.AnimationMixer(obj);mixers.push(mixer);
  const acts={};
- const clips=(key==='michelle')?[...src.gltf.animations,...humans.soldier.gltf.animations.filter(a=>['Idle','Walk','Run'].includes(a.name)).map(a=>{const c=a.clone();c.tracks=c.tracks.filter(t=>!/\.position$/.test(t.name));return c})]:src.gltf.animations;
- clips.forEach(a=>{acts[a.name]=mixer.clipAction(a)});
+ const clips=(key==='man')?(()=>{const b=src.gltf.animations[0];const w=b.clone();w.name='Walk';const r=b.clone();r.name='Run';const i=b.clone();i.name='Idle';return [w,r,i]})():(key==='michelle')?[...src.gltf.animations,...humans.soldier.gltf.animations.filter(a=>['Idle','Walk','Run'].includes(a.name)).map(a=>{const c=a.clone();c.tracks=c.tracks.filter(t=>!/\.position$/.test(t.name)&&!/Hips\.quaternion$/.test(t.name));return c})]:src.gltf.animations;
+ clips.forEach(a=>{acts[a.name]=mixer.clipAction(a)});if(key==='man'){acts.Run.timeScale=1.7;acts.Idle.timeScale=0.0001}
  shadowize(obj);
  return {root:wrap,mixer,acts};
 }
 
 async function init(){
  const L=p=>load(p);
- const [sold,mich,milk,ba,bb,bc,bd,bg,road,roadX,trees,treesT,vg,vp,vr,vy,vm]=await Promise.all([
-  L('Soldier.glb'),L('Michelle.glb'),L('CesiumMilkTruck.glb'),
+ const [sold,mich,cman,milk,ba,bb,bc,bd,bg,road,roadX,trees,treesT,vg,vp,vr,vy,vm]=await Promise.all([
+  L('Soldier.glb'),L('Michelle.glb'),L('CesiumMan.glb'),L('CesiumMilkTruck.glb'),
   L('building-small-a.glb'),L('building-small-b.glb'),L('building-small-c.glb'),L('building-small-d.glb'),L('building-garage.glb'),
   L('road-straight.glb'),L('road-intersection.glb'),L('grass-trees.glb'),L('grass-trees-tall.glb'),
   L('car-sedan.glb'),L('car-taxi.glb'),L('car-van.glb'),L('car-suv.glb'),L('vehicle-motorcycle.glb')]);
  models.bld={a:ba,b:bb,c:bc,d:bd,g:bg};
  humans.soldier={gltf:sold};humans.michelle={gltf:mich};
- humans.soldier.norm=wrapNorm(sold,1.75);humans.michelle.norm=wrapNorm(mich,1.68);
+ humans.man={gltf:cman};humans.man.norm=wrapNorm(cman,1.75);humans.soldier.norm=wrapNorm(sold,1.75);humans.michelle.norm=wrapNorm(mich,1.68);
  buildWorld({road,roadX,trees,treesT});
  buildCars({milk,vg,vp,vr,vy,vm});
  buildPeople();
@@ -185,16 +185,16 @@ function buildCars(m){
 
 function buildPeople(){
  // player
- const p=buildHuman('michelle');
+ const p=buildHuman('man',{tint:0xa9c8ff});
  p.acts.Idle.play();
  player.model=p;scene.add(p.root);
  const ring=new THREE.Mesh(new THREE.RingGeometry(0.7,0.95,32),new THREE.MeshBasicMaterial({color:0xf2b705,side:THREE.DoubleSide,transparent:true,opacity:.9}));
  ring.rotation.x=-Math.PI/2;ring.position.y=0.07;p.root.add(ring);
  // NPCs (idle soldiers with different tints)
- const tints={hassan:0xd9b38c,baker:0xffffff,kid:0x9ec3e8,saber:0xcfae7a,imam:0xe8e8e8};
+ const tints={hassan:0xffd9a0,baker:0xffffff,kid:0x7fb2ff,saber:0xb9d9a0,imam:0xe8e8e8};
  const names={hassan:'عم حسن البقال',baker:'الحاج رضا الفران',kid:'محمود (تلميذ)',saber:'عم صابر القهوجي',imam:'الشيخ عبد الله'};
  npcs.forEach(n=>{
-  const h=buildHuman('michelle',{tint:tints[n.id],height:n.id==='kid'?1.4:1.68});
+  const h=buildHuman(n.id==='kid'?'michelle':'man',{tint:tints[n.id],height:n.id==='kid'?1.4:(n.id==='baker'?1.8:n.id==='hassan'?1.7:1.78)});
   h.acts.Idle.play();h.root.position.copy(n.pos);h.root.rotation.y=n.face||0;scene.add(h.root);
   const lb=label(names[n.id]);lb.position.set(n.pos.x,2.6,n.pos.z);scene.add(lb);
   n.name=names[n.id];n.obj=h;n.label=lb;
@@ -209,7 +209,7 @@ function buildPeople(){
  routes.forEach((rt,ri)=>{
   for(let k=0;k<3;k++){
    const kd=kinds[(n++)%kinds.length];
-   const h=buildHuman(kd[0],{tint:kd[1]===null?undefined:kd[1]});
+   const h=buildHuman(kd[0],{tint:kd[1]===null?undefined:kd[1],height:kd[2]});
    const act=h.acts.Walk;act.play();act.time=Math.random()*act.getClip().duration;
    scene.add(h.root);
    walkers.push({h,rt,t:rt.a+Math.random()*(rt.b-rt.a),dir:k%2?1:-1,speed:1.2+Math.random()*0.6,kind:kd[0]});
@@ -383,7 +383,7 @@ function update(dt){
  for(const m of mixers)m.update(dt);
  // camera
  const tx=player.pos.x,tz=player.pos.z;
- const por=innerWidth/innerHeight<0.8;const off=new THREE.Vector3(0,+(QS.get('h')||(por?17:14)),+(QS.get('b')||(por?10:8)));
+ const por=innerWidth/innerHeight<0.8;const off=new THREE.Vector3(0,+(QS.get('h')||(por?13:11)),+(QS.get('b')||(por?8:7)));
  const goal=new THREE.Vector3(tx,0,tz).add(off);
  if(!camInit){camera.position.copy(goal);camInit=true}else camera.position.lerp(goal,Math.min(1,dt*5));
  camera.lookAt(camera.position.x,1.5,camera.position.z-off.z);
