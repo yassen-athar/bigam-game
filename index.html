@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b5e3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>مغامرة بيجام</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#12301f;color:#fff;font-family:"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden;touch-action:manipulation}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#top{width:100%;max-width:440px;display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-size:15px}
+#top b{font-size:18px}
+#inv{display:flex;gap:6px;font-size:22px;min-height:30px}
+#goal{width:100%;max-width:440px;background:#1e4d33;border-radius:10px;padding:8px 12px;font-size:14px;text-align:center}
+canvas{border-radius:12px;background:#000;max-width:100%;box-shadow:0 4px 18px #0008}
+#pad{display:grid;grid-template-columns:repeat(3,68px);grid-template-rows:repeat(2,60px);gap:6px;direction:ltr;margin:6px 0 10px}
+#pad button{border:0;border-radius:14px;background:#2d7a4f;color:#fff;font-size:26px;box-shadow:0 3px 0 #164a2e}
+#pad button:active{transform:translateY(3px);box-shadow:none;background:#3a9964}
+#pad .u{grid-column:2;grid-row:1}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
+#dlg{position:fixed;left:0;right:0;bottom:0;background:#fff;color:#222;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;display:none;font-size:18px;line-height:1.6;z-index:5;box-shadow:0 -4px 20px #0007}
+#dlg .who{font-weight:bold;color:#1b5e3a;margin-bottom:4px}
+#dlg .next{margin-top:10px;text-align:left;color:#888;font-size:14px}
+#intro{position:fixed;inset:0;background:linear-gradient(#1b5e3a,#0d2b1b);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#intro h1{margin:0;font-size:38px}
+#intro p{margin:0;font-size:17px;line-height:1.7;max-width:360px}
+#intro input{font-size:20px;padding:10px 14px;border-radius:12px;border:0;text-align:center;width:240px}
+#intro button,.btn{font-size:20px;padding:12px 30px;border:0;border-radius:14px;background:#f2b705;color:#222;font-weight:bold;box-shadow:0 4px 0 #a37c00}
+#install{display:none;font-size:15px;padding:8px 18px;background:#fff;color:#1b5e3a}
+#win{position:fixed;inset:0;background:#000c;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#win h2{font-size:34px;margin:0}#win p{font-size:18px;line-height:1.7;max-width:340px;margin:0}
+</style>
+</head>
+<body>
+<div id="intro">
+  <div style="font-size:64px">🌴🏘️🌾</div>
+  <h1>مغامرة بيجام</h1>
+  <p>البلد بتجهز لفرحة كبيرة في الميدان، بس ناقص حاجات. لف في بيجام، كلم الناس، وهات كل حاجة تتجمع.</p>
+  <input id="nm" placeholder="اسمك إيه؟" maxlength="14" autocomplete="off">
+  <button id="go">ابدأ المغامرة</button>
+  <button id="install" class="btn">ثبّت اللعبة على الموبايل</button>
+</div>
+<div id="app">
+  <div id="top"><span>👋 <b id="pn"></b></span><span>👣 <span id="steps">0</span></span><div id="inv"></div></div>
+  <div id="goal"></div>
+  <canvas id="c"></canvas>
+  <div id="pad"><button class="u" data-d="0,-1">▲</button><button class="l" data-d="-1,0">◀</button><button class="d" data-d="0,1">▼</button><button class="r" data-d="1,0">▶</button></div>
+</div>
+<div id="dlg"><div class="who"></div><div class="txt"></div><div class="next">اضغط للمتابعة ▸</div></div>
+<div id="win"><div style="font-size:70px">🎉🎪🎉</div><h2>الفرحة اتعملت!</h2><p id="wt"></p><button class="btn" id="again">العب تاني</button></div>
+<script src="game.js"></script>
+</body>
+</html>
