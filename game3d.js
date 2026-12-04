@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
-import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
+import {GLTFLoader} from './GLTFLoader.js';
+import * as SkeletonUtils from './SkeletonUtils.js';
 
 const $=id=>document.getElementById(id);
 const S=9;                 // grid cell size (m)
@@ -34,9 +34,11 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStand
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.03;ground.receiveShadow=true;scene.add(ground);
 
 // ---------- loading ----------
-const loader=new GLTFLoader();
+const mkLoader=tex=>{const m=new THREE.LoadingManager();m.setURLModifier(u=>/Textures\/colormap\.png$/.test(u)?tex:u);return new GLTFLoader(m)};
+const loaderCity=mkLoader('colormap-city.png'),loaderRace=mkLoader('colormap-race.png'),loaderPlain=new GLTFLoader();
+const pickLoader=p=>/^(building|road|grass|pavement)/.test(p)?loaderCity:/^vehicle/.test(p)?loaderRace:loaderPlain;
 let loaded=0,total=0;
-function load(path){total++;return loader.loadAsync(path).then(g=>{loaded++;$('bar').firstChild.style.width=(loaded/total*100)+'%';return g})}
+function load(path){total++;return pickLoader(path).loadAsync(path).then(g=>{loaded++;$('bar').firstChild.style.width=(loaded/total*100)+'%';return g})}
 function shadowize(o){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.material&&m.material.map)m.material.map.anisotropy=4}})}
 
 // ---------- helpers ----------
@@ -104,10 +106,10 @@ function buildHuman(key,{tint,clipName,height}={}){
 async function init(){
  const L=p=>load(p);
  const [sold,mich,milk,ba,bb,bc,bd,bg,road,roadX,trees,treesT,vg,vp,vr,vy,vm]=await Promise.all([
-  L('assets/Soldier.glb'),L('assets/Michelle.glb'),L('assets/CesiumMilkTruck.glb'),
-  L('assets/city/building-small-a.glb'),L('assets/city/building-small-b.glb'),L('assets/city/building-small-c.glb'),L('assets/city/building-small-d.glb'),L('assets/city/building-garage.glb'),
-  L('assets/city/road-straight.glb'),L('assets/city/road-intersection.glb'),L('assets/city/grass-trees.glb'),L('assets/city/grass-trees-tall.glb'),
-  L('assets/race/vehicle-truck-green.glb'),L('assets/race/vehicle-truck-purple.glb'),L('assets/race/vehicle-truck-red.glb'),L('assets/race/vehicle-truck-yellow.glb'),L('assets/race/vehicle-motorcycle.glb')]);
+  L('Soldier.glb'),L('Michelle.glb'),L('CesiumMilkTruck.glb'),
+  L('building-small-a.glb'),L('building-small-b.glb'),L('building-small-c.glb'),L('building-small-d.glb'),L('building-garage.glb'),
+  L('road-straight.glb'),L('road-intersection.glb'),L('grass-trees.glb'),L('grass-trees-tall.glb'),
+  L('vehicle-truck-green.glb'),L('vehicle-truck-purple.glb'),L('vehicle-truck-red.glb'),L('vehicle-truck-yellow.glb'),L('vehicle-motorcycle.glb')]);
  models.bld={a:ba,b:bb,c:bc,d:bd,g:bg};
  humans.soldier={gltf:sold};humans.michelle={gltf:mich};
  humans.soldier.norm=wrapNorm(sold,1.75);humans.michelle.norm=wrapNorm(mich,1.68);

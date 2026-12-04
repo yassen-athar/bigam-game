@@ -1,4 +1,4 @@
-var C='bigam3d-v1',F=['./','index.html','game3d.js','three.module.js','jsm/loaders/GLTFLoader.js','jsm/utils/BufferGeometryUtils.js','jsm/utils/SkeletonUtils.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+var C='bigam3d-v2',F=['./','index.html','game3d.js','three.module.js','GLTFLoader.js','BufferGeometryUtils.js','SkeletonUtils.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}));self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(function(r){if(r.ok){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp)})}return r}).catch(function(){return caches.match(e.request)}))});
