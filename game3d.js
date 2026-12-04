@@ -66,10 +66,10 @@ const wrapNorm=(src,height)=>{ // returns {scale, yOff}
 };
 
 // ---------- state ----------
-let name='',stage=0,steps=0,hay=false,inv=[];
+let name='',stage=1,steps=0,hay=false,inv=[];
 const player={pos:new THREE.Vector3(-3.9,0,22),vel:new THREE.Vector3(),yaw:0,knock:0};
 const INVICON={hay:'🌾',tea:'🫖',bread:'🥖',ball:'⚽',key:'🔑'};
-const GOALS=['اجمع برسيم 🌾 من الغيط (في الركن الشمالي الغربي، فيه نور أصفر)','روح عم حسن البقال 🏪 وهات منه الشاي','خد الشاي لـ الحاج رضا في الفرن 🥖','محمود التلميذ عند المدرسة 🏫 عايز عيش','عم صابر في القهوة ☕ عايز الكورة','روح الشادر 🎪 في آخر الشارع وافتح الفرحة بالمفتاح','خلصت!'];
+const GOALS=['ابدأ من عم حسن البقال 🏪 (اتبع السهم)','روح عم حسن البقال 🏪 وهات منه الشاي','خد الشاي لـ الحاج رضا في الفرن 🥖','محمود التلميذ عند المدرسة 🏫 عايز عيش','عم صابر في القهوة ☕ عايز الكورة','روح الشادر 🎪 في آخر الشارع وافتح الفرحة بالمفتاح','خلصت!'];
 
 // ---------- world ----------
 const colliders=[]; // {x0,x1,z0,z1}
@@ -109,7 +109,7 @@ async function init(){
   L('Soldier.glb'),L('Michelle.glb'),L('CesiumMilkTruck.glb'),
   L('building-small-a.glb'),L('building-small-b.glb'),L('building-small-c.glb'),L('building-small-d.glb'),L('building-garage.glb'),
   L('road-straight.glb'),L('road-intersection.glb'),L('grass-trees.glb'),L('grass-trees-tall.glb'),
-  L('vehicle-truck-green.glb'),L('vehicle-truck-purple.glb'),L('vehicle-truck-red.glb'),L('vehicle-truck-yellow.glb'),L('vehicle-motorcycle.glb')]);
+  L('car-sedan.glb'),L('car-taxi.glb'),L('car-van.glb'),L('car-suv.glb'),L('vehicle-motorcycle.glb')]);
  models.bld={a:ba,b:bb,c:bc,d:bd,g:bg};
  humans.soldier={gltf:sold};humans.michelle={gltf:mich};
  humans.soldier.norm=wrapNorm(sold,1.75);humans.michelle.norm=wrapNorm(mich,1.68);
@@ -144,7 +144,6 @@ function buildWorld(m){
  for(let i=-HALF;i<=HALF;i++)for(let j=-HALF;j<=HALF;j++){
   if(i===0||j===0)continue;
   const key=i+','+j,shop=SHOPS[key],face=DIR_TO_ROAD(i,j),c=cellPos(i,j);
-  if(i===-3&&j===-3)continue; // field
   if(shop||face){
    const kind=shop?shop[1]:kinds[Math.floor(rnd()*kinds.length)];
    const f=face||[-Math.sign(i),0];
@@ -168,7 +167,7 @@ function buildWorld(m){
 
 function buildCars(m){
  const defs=[
-  {g:m.vr,sc:1.7,yaw:0},{g:m.vg,sc:1.7,yaw:0},{g:m.vp,sc:1.7,yaw:0},{g:m.vy,sc:1.7,yaw:0},{g:m.milk,sc:0.9,yaw:0,anim:true},{g:m.vm,sc:1.5,yaw:0}];
+  {g:m.vy,sc:2.2,yaw:0},{g:m.vg,sc:2.2,yaw:0},{g:m.vp,sc:2.2,yaw:0},{g:m.vr,sc:2.2,yaw:0},{g:m.vy,sc:2.2,yaw:0},{g:m.vp,sc:2.2,yaw:0}];
  // lanes: [axis, fixed coord, direction]
  const lanes=[['x',2.3,1],['x',-2.3,-1],['z',-2.3,1],['z',2.3,-1]];
  let idx=0;
@@ -186,7 +185,7 @@ function buildCars(m){
 
 function buildPeople(){
  // player
- const p=buildHuman('soldier');
+ const p=buildHuman('michelle');
  p.acts.Idle.play();
  player.model=p;scene.add(p.root);
  const ring=new THREE.Mesh(new THREE.RingGeometry(0.7,0.95,32),new THREE.MeshBasicMaterial({color:0xf2b705,side:THREE.DoubleSide,transparent:true,opacity:.9}));
@@ -195,7 +194,7 @@ function buildPeople(){
  const tints={hassan:0xd9b38c,baker:0xffffff,kid:0x9ec3e8,saber:0xcfae7a,imam:0xe8e8e8};
  const names={hassan:'عم حسن البقال',baker:'الحاج رضا الفران',kid:'محمود (تلميذ)',saber:'عم صابر القهوجي',imam:'الشيخ عبد الله'};
  npcs.forEach(n=>{
-  const h=buildHuman('soldier',{tint:tints[n.id],height:n.id==='kid'?1.45:1.75});
+  const h=buildHuman('michelle',{tint:tints[n.id],height:n.id==='kid'?1.4:1.68});
   h.acts.Idle.play();h.root.position.copy(n.pos);h.root.rotation.y=n.face||0;scene.add(h.root);
   const lb=label(names[n.id]);lb.position.set(n.pos.x,2.6,n.pos.z);scene.add(lb);
   n.name=names[n.id];n.obj=h;n.label=lb;
@@ -205,7 +204,7 @@ function buildPeople(){
  const routes=[];
  for(const x of [-4.1,4.1])routes.push({ax:'z',f:x,a:-34,b:34});
  for(const z of [-4.1,4.1])routes.push({ax:'x',f:z,a:-34,b:34});
- const kinds=[['michelle',null],['soldier',0xc7a98a],['michelle',0xffe0d0],['soldier',0xa7b5c9],['michelle',0xd9c0b0],['soldier',0xd8c1a0]];
+ const kinds=[['michelle',null],['michelle',0xc7a98a],['michelle',0xffe0d0],['michelle',0xa7b5c9],['michelle',0xd9c0b0],['michelle',0xd8c1a0]];
  let n=0;
  routes.forEach((rt,ri)=>{
   for(let k=0;k<3;k++){
@@ -218,7 +217,7 @@ function buildPeople(){
  });
 }
 
-let tent,field,pickup,tentPos=new THREE.Vector3(0,0,34);
+let tent,tentPos=new THREE.Vector3(0,0,34);
 function buildTentAndField(){
  // tent
  tent=new THREE.Group();
@@ -240,21 +239,12 @@ function buildTentAndField(){
   h.root.position.set(-4+k*4,0,tentPos.z-7);h.root.rotation.y=Math.PI;scene.add(h.root);
   dancers.push(h);
  }
- // field
- const fc=cellPos(-3,-3);
- const fm=new THREE.MeshStandardMaterial({color:0xb9b04a,roughness:1});
- for(let r=-3;r<=3;r++){const row=new THREE.Mesh(new THREE.BoxGeometry(7.6,0.5,0.8),fm);row.position.set(fc.x,0.25,fc.z+r*1.1);row.receiveShadow=true;scene.add(row)}
- for(let r=-3;r<=3;r++)for(let c=-3;c<=3;c++){const s=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.9,5),new THREE.MeshStandardMaterial({color:0xd8c85a}));s.position.set(fc.x+c*1.1,0.85,fc.z+r*1.1);scene.add(s)}
- pickup=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,12,16,1,true),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));
- pickup.position.set(fc.x,6,fc.z);scene.add(pickup);
- const hb=label('برسيم 🌾','#ffe14d');hb.position.set(fc.x,2.8,fc.z);scene.add(hb);pickup.userData.lb=hb;
  // beacon for current target
  beacon=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,14,16,1,true),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));
  scene.add(beacon);
 }
 const dancers=[];let beacon;
 const targetPos=()=>{
- if(stage===0)return pickup.position;
  const id=['','hassan','baker','kid','saber'][stage];
  if(stage>=1&&stage<=4){const n=npcs.find(n=>n.id===id);return n.pos}
  if(stage===5)return tentPos;return tentPos;
@@ -270,8 +260,7 @@ function talk(n){
  const N=n.name,me=name;
  switch(n.id){
  case 'hassan':
-  if(stage===0)return say(N,['أهلا يا '+me+'! الشاي خلص عندي، والخروف جعان.','هات لي حزمة برسيم من الغيط وأنا أديك أحلى شاي في بيجام.']);
-  if(stage===1)return say(N,['الله ينور! البرسيم جه في وقته.','خد الشاي ده، وسلّم على الحاج رضا في الفرن.'],()=>{take('hay');give('tea');stage=2});
+  if(stage===1)return say(N,['أهلا يا '+me+'! الحاج رضا في الفرن محتاج شاي لفطار العمال.','خد الشاي ده، وسلّم على الحاج رضا في الفرن.'],()=>{give('tea');stage=2});
   return say(N,['كل سنة وانت طيب! الشاي عند الحاج رضا دلوقتي.']);
  case 'baker':
   if(stage<2)return say(N,['العيش لسه سخن، بس مفيش شاي أفطر بيه!','لو معاك شاي هديك عيش.']);
@@ -354,7 +343,6 @@ function update(dt){
      n.obj.root.rotation.y=Math.atan2(player.pos.x-n.pos.x,player.pos.z-n.pos.z);talk(n)}}
    else if(d>6)n.near=false;
   }
-  if(stage===0&&Math.hypot(pickup.position.x-player.pos.x,pickup.position.z-player.pos.z)<3.2&&!hay){hay=true;give('hay');stage=1;pickup.visible=false;pickup.userData.lb.visible=false;say('انت',['لقيت حزمة برسيم طازة 🌾','دلوقتي روح لعم حسن البقال في البلد.'])}
   const dt2=Math.hypot(tentPos.x-player.pos.x,tentPos.z-1.5-player.pos.z);
   if(dt2<7){if(!tentNear){tentNear=true;if(stage===5)win();else say('الشادر',['الشادر مقفول. لسه ناقص حاجات، اسأل الناس في البلد.'])}}else if(dt2>10)tentNear=false;
  }
@@ -388,7 +376,6 @@ function update(dt){
  if(beacon){
   const tp=targetPos();if(stage<6){beacon.visible=true;beacon.position.set(tp.x,7,tp.z)}else beacon.visible=false;
   const t=performance.now()/1000;beacon.material.opacity=0.25+0.12*Math.sin(t*3);
-  if(pickup&&pickup.visible)pickup.material.opacity=0.3+0.12*Math.sin(t*3);
   if(stage===0)beacon.visible=false;
   // arrow
   const dx=tp.x-player.pos.x,dz=tp.z-player.pos.z;$('arrow').style.transform=`rotate(${Math.atan2(dx,-dz)}rad)`;
@@ -430,7 +417,7 @@ init().then(()=>{
  const go=$('go');go.disabled=false;go.textContent='ابدأ المغامرة';
  if(saved&&saved.stage<6){
   $('nm').value=saved.name;go.textContent='كمّل المغامرة';
-  go.onclick=()=>{name=saved.name;stage=saved.stage;steps=saved.steps;hay=saved.hay;inv=saved.inv;player.pos.set(saved.x,0,saved.z);if(hay){pickup.visible=false;pickup.userData.lb.visible=false}startGame(false)};
+  go.onclick=()=>{name=saved.name;stage=saved.stage;steps=saved.steps;hay=saved.hay;inv=saved.inv;player.pos.set(saved.x,0,saved.z);startGame(false)};
   const nb=document.createElement('button');nb.textContent='ابدأ من الأول';nb.className='btn';nb.style.cssText='font-size:15px;padding:8px 18px';nb.onclick=()=>{localStorage.removeItem('bigam3d_save');location.reload()};$('intro').insertBefore(nb,$('install'));
  } else go.onclick=()=>{name=$('nm').value.trim()||'يا بطل';startGame(true)};
  if(QS.get('auto')){name='ياسين';startGame(!QS.get('nodlg'))}
