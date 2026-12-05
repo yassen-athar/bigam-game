@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;background:#9fd0f0;color:#fff;font-family:"Segoe 
 #bar{width:220px;height:8px;background:#ffffff33;border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#f2b705}
 #win{position:fixed;inset:0;background:#000b;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
 #win h2{font-size:34px;margin:0}#win p{font-size:18px;line-height:1.7;max-width:340px;margin:0}
-#credits{font-size:11px;opacity:.7;max-width:340px}
+#credits{font-size:11px;opacity:.7;max-width:340px}#credits a{color:inherit;text-decoration:underline}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
@@ -56,7 +56,12 @@ html,body{margin:0;height:100%;background:#9fd0f0;color:#fff;font-family:"Segoe 
   <div id="bar"><i></i></div>
   <button id="go" class="btn" disabled>جاري التحميل...</button>
   <button id="install" class="btn">ثبّت اللعبة على الموبايل</button>
-  <div id="credits">مجسمات: Kenney (CC0/MIT)، three.js examples (Soldier, Michelle من Mixamo)، Cesium (Milk Truck، CC-BY 4.0)</div>
+  <div id="credits">مجسمات وشخصيات (Credits):<br>
+• عربيات (Car Kit) ومباني وشوارع وشجر (City Builder) وموتوسيكل (Racing Kit): <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a>، رخصة CC0 / MIT: <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a> · <a href="https://github.com/KenneyNL/Starter-Kit-City-Builder/blob/main/LICENSE.md" target="_blank" rel="noopener">MIT</a><br>
+• الراجل (Cesium Man) وعربية اللبن (Milk Truck): © Cesium، رخصة <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/CesiumMan/LICENSE.md" target="_blank" rel="noopener">المصدر (Khronos glTF Sample Assets)</a><br>
+• البنت (Michelle) وحركات المشي (Soldier): موديلات وحركات من <a href="https://www.mixamo.com/" target="_blank" rel="noopener">Mixamo (Adobe)</a>، جايين من أمثلة <a href="https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf" target="_blank" rel="noopener">three.js</a><br>
+• المحرك: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT)
+  </div>
 </div>
 <div id="win"><div style="font-size:70px">🎉🎪🎉</div><h2>الفرحة اتعملت!</h2><p id="wt"></p><button class="btn" id="again">العب تاني</button></div>
 <script type="module" src="game3d.js"></script>
